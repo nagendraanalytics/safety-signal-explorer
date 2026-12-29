@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>c</title><pre id="o">running</pre><script type="module">
+const o=[];for(const l of [200,300,500,750,900,999]){const r=await fetch('https://api.fda.gov/drug/event.json?count=patient.reaction.reactionmeddrapt.exact&limit='+l);const j=await r.json();o.push(l+': '+r.status+' rows '+(j.results?.length??j.error.code))}
+document.getElementById('o').textContent='DONE '+o.join(' | ');
+</script>
