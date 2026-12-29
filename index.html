@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety signal explorer</title><meta name="description" content="See which side effects are reported more often with one drug than with others, from public FDA reports.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123b4a'/%3E%3Cpath d='M10 5v22' stroke='%237fb4c2' stroke-width='2'/%3E%3Cpath d='M13 16h14' stroke='white' stroke-width='3'/%3E%3Ccircle cx='20' cy='16' r='5' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--page:#edf3f4;--sheet:#fff;--ink:#132a33;--soft:#526a73;--line:#d5e0e3;--deep:#123b4a;--on:#fff;--wash:#e3edef;--s0:#257de0;--s1:#f47230;--flag:#a12a2b;--flagbg:#fbe9e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0e1a1f;--sheet:#15252b;--ink:#e6eff1;--soft:#9db2b9;--line:#2b4049;--deep:#8cc3d1;--on:#0e1a1f;--wash:#1d3139;--s0:#338ced;--s1:#e76624;--flag:#ffaca6;--flagbg:#47201f}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0e1a1f;--sheet:#15252b;--ink:#e6eff1;--soft:#9db2b9;--line:#2b4049;--deep:#8cc3d1;--on:#0e1a1f;--wash:#1d3139;--s0:#338ced;--s1:#e76624;--flag:#ffaca6;--flagbg:#47201f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+main,header,footer{max-width:1080px;margin:auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;letter-spacing:-.02em;font-weight:650}
+header>p{margin:.4em 0 0;color:var(--soft);max-width:62ch}
+nav{display:flex;gap:22px;margin-top:18px;border-bottom:1px solid var(--line)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+nav button{background:none;border:0;padding:8px 0;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--deep);font-weight:600}
+:focus-visible{outline:3px solid var(--s0);outline-offset:2px}
+#search{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:22px 0 8px}
+label{font-size:.875rem;color:var(--soft)}input[type=text],select,textarea{display:block;width:100%;margin-top:4px;background:var(--sheet);color:var(--ink);border:1px solid #8ba1a8;border-radius:4px;padding:9px 11px;min-height:44px;font-size:1rem}
+#go,.note button{background:var(--deep);color:var(--on);border:0;border-radius:4px;padding:10px 20px;min-height:44px;font-weight:600}#go:disabled{opacity:.55}
+.try{font-size:.9rem;color:var(--soft);margin:0}.try button,.quietb{background:none;border:0;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+#msg{min-height:1.5em;margin:8px 0}
+#head article{display:grid;grid-template-columns:1fr minmax(240px,360px);gap:4px 36px;align-items:end;padding-bottom:20px}
+#head h2{font-size:1.6rem;margin:0;letter-spacing:-.015em;line-height:1.2;grid-column:1}#head p{margin:0;max-width:56ch;align-self:start}#head .bars{grid-column:2;grid-row:1/3}
+#head.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}#head.two article{display:block}#head.two .bars{margin-top:14px}
+.key{display:none;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--s0)}.key.s1{background:var(--s1)}#head.two .key,.cmp .key{display:inline-block}
+.bars{margin:0}.bars figcaption{font-size:.8125rem;color:var(--soft);margin-bottom:4px}.cols{display:flex;gap:2px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:112px}
+.col b{display:block;width:100%;max-width:26px;background:var(--s0);border-radius:3px 3px 0 0;flex:none}.col b.s1{background:var(--s1)}.col b.part{opacity:.5}
+.col span{font-size:.72rem;color:var(--soft);white-space:nowrap}.col small{font-size:.72rem;color:var(--soft);border-top:1px solid var(--soft);width:100%;text-align:center;font-variant-numeric:tabular-nums;flex:none}
+#sheet{background:var(--sheet);border-radius:6px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}.tools>label.f{flex:1 1 170px}.tools>label.c{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--deep)}
+#axisrow,.row{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(170px,.8fr) 2fr;gap:0 20px;align-items:center;padding:0 20px;width:100%}
+#axisrow{position:sticky;top:0;background:var(--sheet);z-index:3;font-size:.8125rem;color:var(--soft);padding-top:10px;padding-bottom:6px;border-bottom:1px solid var(--line);align-items:end}
+#axis{position:relative;height:1.3em;margin:0 12px;font-variant-numeric:tabular-nums}#axis span{position:absolute;transform:translateX(-50%)}
+ul{list-style:none;margin:0;padding:0}#rows li{border-bottom:1px solid var(--line)}#rows li:last-child{border:0}
+.row{background:none;border:0;text-align:left;min-height:44px}.row:hover{background:var(--wash)}li.on{background:var(--wash)}
+.name{font-weight:550;overflow-wrap:anywhere;padding:6px 0}.mark{font-size:.75rem;font-weight:400;color:var(--soft);margin-left:8px;border:1px solid var(--line);border-radius:3px;padding:1px 5px;white-space:nowrap}
+.num{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.num small{color:var(--soft);font-size:.8125rem;margin-left:4px}
+.plot{position:relative;display:block;height:100%;min-height:44px;margin:0 12px}.cmp .plot{min-height:56px}
+.g{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}.g.one{border-left:2px solid var(--soft)}
+.iv{position:absolute;left:0;right:0;top:50%;height:20px;margin-top:-10px}.iv.two.s0{top:33%}.iv.two.s1{top:67%}
+.iv b{position:absolute;top:9px;height:2px;background:var(--s0);min-width:2px}.iv em{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--s0);border:2px solid var(--s0);box-shadow:0 0 0 2px var(--sheet)}
+.iv.s1 b{background:var(--s1)}.iv.s1 em{background:var(--s1);border-color:var(--s1)}.iv em.off{background:var(--sheet)}
+#more{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px;text-decoration:underline;text-underline-offset:3px}
+.empty{padding:28px 20px}
+.detail{padding:6px 20px 22px;display:grid;gap:26px}.cmp .detail{grid-template-columns:1fr 1fr}.detail h3{margin:8px 0 4px;font-size:1.1rem}.detail p{margin:0 0 12px;max-width:65ch}
+.flag{font-size:.8125rem;font-weight:500;border-radius:3px;padding:2px 7px;margin-left:6px;background:var(--sheet);color:var(--soft)}.flag.yes{background:var(--flagbg);color:var(--flag)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px 32px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}caption{text-align:left;color:var(--soft);font-size:.8125rem;padding-bottom:4px}th{text-align:left;font-weight:500}td,th{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}.pair td,.pair thead th{text-align:right}
+li.on td,li.on th{border-color:#9fb4bb66}
+.trend .bars{max-width:440px}.quiet{color:var(--soft);font-size:.9rem}
+.note{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}.note .grow{flex:1 1 220px}.note select{min-width:140px}.note [role=status]{font-size:.9rem;align-self:center}
+.under{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-size:.875rem;color:var(--soft)}.under p{margin:6px 0;max-width:70ch}
+.wide{overflow-x:auto;background:var(--sheet);border-radius:6px;padding:6px 18px}.logt{min-width:760px}.nt{white-space:pre-wrap;min-width:200px}
+#log h2,#method h2{margin:24px 0 8px;font-size:1.35rem}#method{max-width:none}#method>*{max-width:68ch}#method h3{margin:24px 0 4px;font-size:1.05rem}#method p,#method ul{margin:0 0 10px}#method ul{list-style:disc;padding-left:20px}
+.warn{background:var(--sheet);border-left:4px solid var(--deep);padding:12px 16px;margin:18px 0}
+footer{padding-top:14px;padding-bottom:40px;font-size:.875rem;color:var(--soft)}a{color:inherit}
+#tip{position:fixed;z-index:9;background:var(--ink);color:var(--page);font-size:.8125rem;padding:5px 9px;border-radius:3px;pointer-events:none;max-width:300px}
+@media(max-width:720px){main,header,footer{padding-left:14px;padding-right:14px}#search{grid-template-columns:1fr 1fr}#go{grid-column:1/3}
+#head article,#head.two{display:block}#head .bars,#head.two .bars{margin:12px 0 0}#head.two article+article{margin-top:6px}
+#axisrow{display:block;padding:8px 14px 4px}#axisrow>span:not(.ax){display:none}
+.row{grid-template-columns:1fr auto;padding:8px 14px 0}.plot{grid-column:1/3;min-height:30px;margin:0 12px}.cmp .plot{min-height:46px}.name{padding:0}.nums{text-align:right}.tools,.detail{padding-left:14px;padding-right:14px}.cmp .detail{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
+</style></head><body>
+<header><h1>Safety signal explorer</h1><p>Type a drug to see which side effects are reported more often with it than with other drugs, using public FDA reports.</p>
+<nav aria-label="Pages"><button data-view="signals">Signals</button><button data-view="log">Signal log<span id="count"></span></button><button data-view="method">Method and limits</button></nav></header>
+<main>
+<div id="signals"><form id="search"><label>Drug<input type="text" id="a" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required></label><label>Compare with (optional)<input type="text" id="b" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60"></label><button id="go">Find signals</button></form>
+<p class="try">Try <button data-try="empagliflozin">empagliflozin</button> <button data-try="semaglutide|empagliflozin">semaglutide and empagliflozin</button> <span id="popular"></span></p>
+<p id="msg" role="status"></p><div id="head"></div>
+<div id="sheet"><div class="tools"><label class="f">Find a reaction<input type="text" id="find" autocomplete="off"></label><label class="f">Sort by<select id="sort"><option value="strength">Strongest signal</option><option value="reports">Most reports</option><option value="gap">Biggest difference between drugs</option><option value="name">Name</option></select></label><label class="c"><input type="checkbox" id="only" checked>Signals only</label><label class="c"><input type="checkbox" id="use" checked>Hide product-use terms</label></div>
+<div id="axisrow"><span>Reaction</span><span>Odds ratio and reports</span><span class="ax">Reporting odds ratio with 95% range, log scale. 1 means no difference.<div id="axis" aria-hidden="true"></div></span></div><ul id="rows"></ul><button id="more"></button></div>
+<div class="under"><p id="source"></p><p><button class="quietb" id="dl">Download this list (CSV)</button></p></div></div>
+<div id="log"><h2>Signal log</h2><p>Your statuses and notes stay in this browser. They are not sent anywhere, and clearing browser data removes them. Don’t enter patient details.</p><div id="logbody"></div><p><button class="quietb" id="csv">Download the log (CSV)</button></p></div>
+<div id="method"><h2>Method and limits</h2><p class="warn">A signal means “look closer”. It does not show that a drug caused a reaction, or how often the reaction happens. Don’t stop or change a medicine because of this page. Talk to a doctor or pharmacist.</p>
+<h3>What counts as a signal</h3><p>A reaction is marked as a signal when all four are true:</p><ul><li>at least 3 reports name both the drug and the reaction</li><li>the proportional reporting ratio (PRR) is 2 or more</li><li>chi-squared, with Yates’ correction, is 4 or more</li><li>the low end of the 95% range of the reporting odds ratio (ROR) is above 1</li></ul><p>On the chart, filled dots are signals and hollow dots are below the thresholds.</p>
+<h3>What is counted</h3><p>The app checks each drug’s 300 most reported reactions with at least 3 reports. A report counts if the name appears as a generic name, brand name, active substance or product name, so combination products are included. The comparison group is every other report in openFDA.</p>
+<h3>What can mislead you</h3><ul><li><strong>Any role counts.</strong> The drug may have been taken alongside the one that was suspected.</li><li><strong>The illness can look like a side effect.</strong> Diabetes drugs will show diabetes problems.</li><li><strong>Publicity and lawsuits raise reporting.</strong> Reports can jump after news coverage.</li><li><strong>Reports are unverified.</strong> They can be incomplete or duplicated.</li><li><strong>Many tests are run at once,</strong> so some signals will appear by chance.</li><li><strong>The latest year is incomplete.</strong> It is drawn lighter on the charts.</li></ul>
+<h3>Status of this tool</h3><p>This is a proof of concept. It has not been validated for regulatory or clinical use.</p></div>
+</main>
+<footer>Data: <a href="https://open.fda.gov/data/faers/">openFDA drug adverse event reports</a>. openFDA data is unvalidated. This tool is not made or endorsed by the FDA.</footer>
+<div id="tip" hidden></div>
+<script type="application/json" id="sample">{"semaglutide":{"drug":"semaglutide","n":111238,"serious":56072,"N":21044294,"asOf":"2026-10-28","years":{"2019":1833,"2020":3960,"2021":5521,"2022":8078,"2023":11886,"2024":19165,"2025":27485,"2026":32087},"rows":[["NAUSEA",15624,792259],["VOMITING",10416,470651],["OFF LABEL USE",9566,876525],["DIARRHOEA",8804,646151],["CONSTIPATION",6481,218303],["DECREASED APPETITE",6105,232504],["WEIGHT DECREASED",5518,279461],["FATIGUE",4798,779365],["IMPAIRED GASTRIC EMPTYING",4549,13647],["HEADACHE",4479,627584],["WEIGHT INCREASED",4479,224168],["PRODUCT USE IN UNAPPROVED INDICATION",4196,248090],["ABDOMINAL PAIN UPPER",4106,206096],["DIZZINESS",3890,499283],["BLOOD GLUCOSE INCREASED",3725,188598],["WRONG TECHNIQUE IN PRODUCT USAGE PROCESS",3643,202842],["INAPPROPRIATE SCHEDULE OF PRODUCT ADMINISTRATION",3467,180405],["DRUG INEFFECTIVE",3432,1319262],["ABDOMINAL PAIN",3309,232879],["MALAISE",2800,439025],["DEHYDRATION",2769,133515],["ILLNESS",2700,103123],["ASTHENIA",2685,376396],["PAIN",2412,614872],["DYSPEPSIA",2318,98487],["ABDOMINAL DISTENSION",2233,104491],["PRODUCT DOSE OMISSION ISSUE",2143,294362],["ABDOMINAL DISCOMFORT",2141,167915],["DYSPNOEA",2045,566662],["ANXIETY",2025,284871],["WEIGHT LOSS POOR",1964,5117],["VISUAL IMPAIRMENT",1956,124045],["ARTHRALGIA",1913,416204],["INJECTION SITE PAIN",1845,307060],["DEPRESSION",1810,227778],["CONDITION AGGRAVATED",1780,304355],["HUNGER",1772,13943],["PANCREATITIS",1734,52903],["PRURITUS",1705,384689],["FALL",1701,333190],["PRODUCT USE ISSUE",1625,188128],["GASTROINTESTINAL DISORDER",1615,89683],["DEVICE MALFUNCTION",1613,70339],["VISION BLURRED",1601,137452],["INCREASED APPETITE",1598,19130],["RASH",1595,436329],["EMOTIONAL DISTRESS",1565,121184],["BLOOD GLUCOSE DECREASED",1549,48072],["ERUCTATION",1531,19368],["INTESTINAL OBSTRUCTION",1489,37734],["FEELING ABNORMAL",1470,239865],["COVID-19",1467,175622],["BACK PAIN",1430,232556],["GLYCOSYLATED HAEMOGLOBIN INCREASED",1390,25262],["FLATULENCE",1367,56769],["GASTROOESOPHAGEAL REFLUX DISEASE",1361,80587],["INSOMNIA",1294,266618],["ACUTE KIDNEY INJURY",1249,153188],["INCORRECT DOSE ADMINISTERED",1231,228497],["PAIN IN EXTREMITY",1221,294949],["URINARY TRACT INFECTION",1087,170751],["DIABETIC KETOACIDOSIS",589,24046],["LACTIC ACIDOSIS",540,32424],["POLLAKIURIA",345,41741],["EUGLYCAEMIC DIABETIC KETOACIDOSIS",326,4133],["FUNGAL INFECTION",257,33359],["METABOLIC ACIDOSIS",213,32010],["KETOACIDOSIS",170,7491]]},"empagliflozin":{"drug":"empagliflozin","n":76681,"serious":46770,"N":21044294,"asOf":"2026-10-28","years":{"2019":6194,"2020":6142,"2021":6947,"2022":8293,"2023":10003,"2024":10597,"2025":10186,"2026":8070},"rows":[["DIABETIC KETOACIDOSIS",4425,24046],["NAUSEA",4173,792259],["DIARRHOEA",3718,646151],["BLOOD GLUCOSE INCREASED",3710,188598],["WEIGHT DECREASED",3333,279461],["FATIGUE",3292,779365],["VOMITING",3177,470651],["OFF LABEL USE",3135,876525],["DIZZINESS",3042,499283],["DRUG INEFFECTIVE",2712,1319262],["DYSPNOEA",2690,566662],["EUGLYCAEMIC DIABETIC KETOACIDOSIS",2331,4133],["FUNGAL INFECTION",2326,33359],["URINARY TRACT INFECTION",2245,170751],["HEADACHE",2225,627584],["ACUTE KIDNEY INJURY",2082,153188],["ASTHENIA",1886,376396],["DEHYDRATION",1773,133515],["KETOACIDOSIS",1728,7491],["DECREASED APPETITE",1722,232504],["DEATH",1700,862397],["MALAISE",1646,439025],["FALL",1612,333190],["PAIN",1599,614872],["HYPOTENSION",1592,200796],["PRURITUS",1507,384689],["COUGH",1499,280704],["RASH",1444,436329],["GLYCOSYLATED HAEMOGLOBIN INCREASED",1414,25262],["CONSTIPATION",1406,218303],["ARTHRALGIA",1374,416204],["PRODUCT DOSE OMISSION ISSUE",1364,294362],["ABDOMINAL PAIN",1328,232879],["COVID-19",1299,175622],["PNEUMONIA",1266,324101],["FOURNIER^S GANGRENE",1229,2491],["POLLAKIURIA",1220,41741],["PAIN IN EXTREMITY",1215,294949],["ABDOMINAL PAIN UPPER",1179,206096],["CARDIAC FAILURE",1127,80358],["ABDOMINAL DISCOMFORT",1037,167915],["CEREBROVASCULAR ACCIDENT",1029,169606],["PYREXIA",1022,346349],["WEIGHT INCREASED",987,224168],["CONDITION AGGRAVATED",956,304355],["INAPPROPRIATE SCHEDULE OF PRODUCT ADMINISTRATION",946,180405],["BACK PAIN",940,232556],["SEPSIS",935,111659],["MYOCARDIAL INFARCTION",933,174633],["PERIPHERAL SWELLING",885,154212],["METABOLIC ACIDOSIS",848,32010],["FEELING ABNORMAL",845,239865],["INJECTION SITE PAIN",839,307060],["LACTIC ACIDOSIS",832,32424],["HYPERTENSION",829,212035],["ATRIAL FIBRILLATION",806,97478],["SOMNOLENCE",790,201569],["ILLNESS",775,103123],["BLOOD GLUCOSE DECREASED",767,48072],["CHEST PAIN",764,185379],["IMPAIRED GASTRIC EMPTYING",750,13647],["PANCREATITIS",680,52903],["INTESTINAL OBSTRUCTION",231,37734],["ERUCTATION",224,19368],["HUNGER",120,13943],["INCREASED APPETITE",112,19130]]}}</script>
+<script>
+// Shared by the page and the Cloudflare Worker: openFDA queries and signal scores.
+const API = 'https://api.fda.gov/drug/event.json';
+const EXACT = 'patient.reaction.reactionmeddrapt.exact', TEXT = 'patient.reaction.reactionmeddrapt';
+// openFDA leaves its standard name fields empty for some drugs (semaglutide is one), so search all four.
+const NAMES = ['patient.drug.openfda.generic_name', 'patient.drug.openfda.brand_name', 'patient.drug.activesubstance.activesubstancename', 'patient.drug.medicinalproduct'];
+const TOP = 300, BATCH = 25; // The caps below keep one analysis under Cloudflare's 50 outside requests.
+const quote = s => encodeURIComponent('"' + s + '"');
+
+const cleanDrug = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9 \-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+const cleanTerm = s => { const t = String(s ?? '').toUpperCase().trim(); return /^[A-Z0-9][A-Z0-9 ,.^'()\/+%&\-]{1,119}$/.test(t) ? t : '' };
+const drugQuery = d => '(' + NAMES.map(f => f + ':' + quote(d)).join('+') + ')';
+// openFDA rejects ^ (its stand-in for an apostrophe) in searches, so those terms go through the text field.
+const special = t => /[^A-Z0-9 \-]/.test(t);
+const termQuery = t => special(t) ? TEXT + ':' + quote(t.replace(/[^A-Z0-9\-]+/g, ' ').trim()) : EXACT + ':' + quote(t);
+const url = (search, count, limit) => API + '?' + (search ? 'search=' + search + '&' : '') + 'count=' + count + (limit ? '&limit=' + limit : '');
+
+// get(url) must return parsed JSON, or null when openFDA has no matches.
+const sum = j => (j?.results || []).reduce((s, r) => s + r.count, 0);
+const years = j => { const y = {}; for (const r of j?.results || []) { const k = r.time.slice(0, 4); y[k] = (y[k] || 0) + r.count } return y };
+
+async function analyse(raw, get) {
+  const drug = cleanDrug(raw), q = drugQuery(drug);
+  if (drug.length < 3) throw Object.assign(new Error('short'), { code: 'short' });
+  const mine = await get(url(q, 'serious'));
+  if (!mine) return { drug, n: 0, rows: [] };
+  const [all, reactions, background, days] = await Promise.all([
+    get(url('', 'serious')), get(url(q, EXACT, 1000)), get(url('', EXACT, 1000)), get(url(q, 'receivedate'))]);
+  const known = new Map((background?.results || []).map(r => [r.term, r.count]));
+  const rows = (reactions?.results || []).filter(r => r.count >= 3).slice(0, TOP);
+  const missing = rows.map(r => r.term).filter(t => !known.has(t));
+  const plain = missing.filter(t => !special(t)), odd = missing.filter(special), jobs = [];
+  for (let i = 0; i < plain.length; i += BATCH) {
+    const part = plain.slice(i, i + BATCH);
+    jobs.push(['(' + part.map(termQuery).join('+') + ')', part, 1000]);
+  }
+  for (const t of odd.slice(0, 12)) jobs.push([termQuery(t), [t], 100]);
+  for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(async ([s, part, lim]) => {
+    const j = await get(url(s, EXACT, lim));
+    for (const r of j?.results || []) if (part.includes(r.term)) known.set(r.term, r.count);
+  }));
+  // A rare reaction can fall outside a batch's 1,000 rows. Ask for those one at a time.
+  const left = plain.filter(t => !known.has(t));
+  for (let i = 0; i < Math.min(left.length, 18); i += 6) await Promise.all(left.slice(i, i + 6).map(async t => {
+    const n = sum(await get(url(termQuery(t), 'serious'))); if (n) known.set(t, n);
+  }));
+  return {
+    drug, n: sum(mine), serious: mine.results.find(r => +r.term === 1)?.count || 0, N: sum(all), asOf: mine.meta?.last_updated || '',
+    years: years(days), skipped: rows.filter(r => !known.has(r.term)).length, rows: rows.filter(r => known.has(r.term)).map(r => [r.term, r.count, known.get(r.term)])
+  };
+}
+
+const trend = async (drug, term, get) => years(await get(url(drugQuery(cleanDrug(drug)) + '+AND+' + termQuery(term), 'receivedate')));
+
+// a: this drug with this reaction. n: this drug. m: this reaction. N: every report.
+function score(a, n, m, N) {
+  let b = n - a, c = m - a, d = N - n - c;
+  const cells = { a, b, c, d };
+  if (Math.min(a, b, c, d) < 0) return null;
+  const chi = N * Math.max(0, Math.abs(a * d - b * c) - N / 2) ** 2 / (n * (N - n) * m * (N - m));
+  let A = a; if (!a || !b || !c || !d) { A += .5; b += .5; c += .5; d += .5 }
+  const prr = (A / (A + b)) / (c / (c + d)), ror = (A * d) / (b * c), se = Math.sqrt(1 / A + 1 / b + 1 / c + 1 / d);
+  const lo = Math.exp(Math.log(ror) - 1.96 * se), hi = Math.exp(Math.log(ror) + 1.96 * se);
+  return { ...cells, prr, ror, lo, hi, chi, signal: a >= 3 && prr >= 2 && chi >= 4 && lo > 1 };
+}
+
+// Terms about how a product was used or made, not about what happened to the patient.
+const isUse = t => /^(OFF LABEL USE|DRUG INEFFECTIVE|NO ADVERSE EVENT|ADVERSE EVENT|ILLNESS|TREATMENT FAILURE|THERAPY )|PRODUCT|DEVICE|WRONG |INCORRECT |INAPPROPRIATE SCHEDULE|DOSE OMISSION|MEDICATION ERROR|UNDERDOSE|EXTRA DOSE|UNAPPROVED|PRESCRIBED|DISPENSING/.test(t);
+
+const SERVER = ''; // The Worker's address, such as https://safety-signal-explorer.NAME.workers.dev. Empty: the page asks openFDA itself.
+const SAMPLE = JSON.parse(document.getElementById('sample').textContent);
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmt = n => n.toLocaleString('en-US'), dec = x => x >= 1000 ? fmt(Math.round(x)) : x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+const KEEP = /^(COVID-19|QT|ECG|HIV|DNA|AIDS)\b/;
+const nice = t => { t = t.replace(/\^/g, "’"); if (KEEP.test(t)) return t; t = t.replace(/’S\b/g, '’s'); return t[0] + t.slice(1).toLowerCase().replace(/covid-19/, 'COVID-19') };
+const cap = d => d[0].toUpperCase() + d.slice(1);
+const pct = x => (x >= .1 ? x.toFixed(2) : x.toPrecision(2)) + '%';
+const day = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'an unknown date';
+
+/* ---------- data ---------- */
+const direct = async u => {
+  let r; try { r = await fetch(u) } catch { throw { code: 'offline' } }
+  if (r.status === 404) return null;
+  if (!r.ok) throw { code: r.status === 429 ? 'limit' : 'source' };
+  return r.json();
+};
+async function server(path) {
+  if (!SERVER) return undefined;
+  try { const r = await fetch(SERVER + path, { signal: AbortSignal.timeout(40000) }); return r.ok ? await r.json() : undefined } catch { return undefined }
+}
+const memo = new Map();
+async function load(name) {
+  const d = cleanDrug(name);
+  if (d.length < 3) throw { code: 'short' };
+  if (memo.has(d)) return memo.get(d);
+  let v = await server('/analysis?drug=' + encodeURIComponent(d));
+  if (!v) try { v = await analyse(d, direct) } catch (e) { if (SAMPLE[d]) return { ...SAMPLE[d], saved: true }; throw e }
+  if (!v.n) throw { code: 'none', drug: d };
+  memo.set(d, v); return v;
+}
+
+/* ---------- signal log: this browser only ---------- */
+const STATES = ['New', 'Under review', 'Closed'];
+let log = {}; try { log = JSON.parse(localStorage.getItem('signal-log')) || {} } catch { }
+const store = () => { try { localStorage.setItem('signal-log', JSON.stringify(log)); return true } catch { return false } };
+
+/* ---------- state ---------- */
+let sets = [], view = 'signals', only = true, hideUse = true, find = '', sort = 'strength', shown = 25, open = '';
+const scored = () => {
+  const m = new Map();
+  sets.forEach((s, i) => s.rows.forEach(([t, a, tot]) => { const x = score(a, s.n, tot, s.N); if (x) { if (!m.has(t)) m.set(t, []); m.get(t)[i] = x } }));
+  return [...m].map(([t, x]) => ({ t, x }));
+};
+const best = (r, k) => Math.max(...r.x.filter(Boolean).map(x => x[k]));
+function list() {
+  let r = scored();
+  if (hideUse) r = r.filter(q => !isUse(q.t));
+  if (only) r = r.filter(q => q.x.some(x => x?.signal));
+  if (find) r = r.filter(q => nice(q.t).toLowerCase().includes(find.toLowerCase()));
+  const gap = q => q.x[0] && q.x[1] ? Math.abs(Math.log(q.x[0].ror / q.x[1].ror)) : -1;
+  return r.sort((p, q) => sort === 'reports' ? best(q, 'a') - best(p, 'a') : sort === 'gap' ? gap(q) - gap(p) : sort === 'name' ? p.t.localeCompare(q.t) : best(q, 'lo') - best(p, 'lo'));
+}
+
+/* ---------- drawing ---------- */
+let lo = .1, hi = 100;
+const at = v => (100 * (Math.log10(Math.min(hi, Math.max(lo, v))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))).toFixed(2);
+function scale(rows) {
+  const x = rows.flatMap(r => r.x.filter(Boolean));
+  lo = 10 ** Math.floor(Math.log10(Math.max(.01, Math.min(.9, ...x.map(q => q.lo)))));
+  hi = 10 ** Math.ceil(Math.log10(Math.min(1e4, Math.max(11, ...x.map(q => q.hi)))));
+}
+const ticks = () => { const t = []; for (let v = lo; v <= hi * 1.001; v *= 10) t.push(+v.toPrecision(1)); return t };
+const plot = r => `<span class="plot" aria-hidden="true">${ticks().map(v => `<i class="g${v === 1 ? ' one' : ''}" style="left:${at(v)}%"></i>`).join('')}${r.x.map((x, i) => x ? `<span class="iv s${i}${sets.length > 1 ? ' two' : ''}" data-tip="${esc(cap(sets[i].drug) + ': ratio ' + dec(x.ror) + ', 95% range ' + dec(x.lo) + ' to ' + dec(x.hi) + ', ' + fmt(x.a) + ' reports')}"><b style="left:${at(x.lo)}%;width:${(at(x.hi) - at(x.lo)).toFixed(2)}%"></b><em class="${x.signal ? '' : 'off'}" style="left:${at(x.ror)}%"></em></span>` : '').join('')}</span>`;
+const flag = x => x.signal ? '<span class="flag yes">Signal</span>' : '<span class="flag">Below threshold</span>';
+
+function rowHTML(r) {
+  const on = open === r.t, id = 'd' + r.t.replace(/\W/g, '');
+  const nums = sets.map((s, i) => { const x = r.x[i]; return `<span class="num"><i class="key s${i}"></i>${x ? `<strong>${dec(x.ror)}</strong> <small>${fmt(x.a)} reports</small>` : '<small>Not in its top 300</small>'}</span>` }).join('');
+  const saved = sets.some(s => log[s.drug + '|' + r.t]);
+  return `<li class="${on ? 'on' : ''}"><button class="row" aria-expanded="${on}" aria-controls="${id}" data-term="${esc(r.t)}"><span class="name">${esc(nice(r.t))}${saved ? '<span class="mark">In log</span>' : ''}</span><span class="nums">${nums}</span>${plot(r)}</button>${on ? `<div class="detail" id="${id}">${detail(r)}</div>` : ''}</li>`;
+}
+function detail(r) {
+  return sets.map((s, i) => {
+    const x = r.x[i]; if (!x) return `<section><h3>${esc(cap(s.drug))}</h3><p>${esc(nice(r.t))} is not among this drug’s 300 most reported reactions${s.saved ? ' in the saved example' : ''}, so there is no score.</p></section>`;
+    const e = log[s.drug + '|' + r.t], key = esc(s.drug + '|' + r.t);
+    return `<section><h3>${esc(cap(s.drug))} ${flag(x)}</h3>
+<p>${esc(nice(r.t))} appears in <strong>${pct(100 * x.a / s.n)}</strong> of ${esc(s.drug)} reports and <strong>${pct(100 * x.c / (x.c + x.d))}</strong> of all other reports.</p>
+<div class="pair"><table><caption>Scores</caption><tbody>
+<tr><th>Reporting odds ratio</th><td>${dec(x.ror)} <small>(${dec(x.lo)} to ${dec(x.hi)})</small></td></tr>
+<tr><th>Proportional reporting ratio</th><td>${dec(x.prr)}</td></tr>
+<tr><th>Chi-squared</th><td>${dec(x.chi)}</td></tr></tbody></table>
+<table><caption>Report counts</caption><thead><tr><td></td><th>This reaction</th><th>Other reactions</th></tr></thead><tbody>
+<tr><th>${esc(cap(s.drug))}</th><td>${fmt(x.a)}</td><td>${fmt(x.b)}</td></tr><tr><th>Other drugs</th><td>${fmt(x.c)}</td><td>${fmt(x.d)}</td></tr></tbody></table></div>
+<div class="trend" data-i="${i}" data-term="${esc(r.t)}"><p class="quiet">Loading reports by year…</p></div>
+<form class="note" data-key="${key}"><label>Status<select name="state"><option value="">Not in log</option>${STATES.map(v => `<option${e?.state === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label class="grow">Note<textarea name="note" rows="2" maxlength="1000" placeholder="What you checked, and what comes next">${esc(e?.note || '')}</textarea></label><button>Save to log</button><span role="status"></span></form></section>`;
+  }).join('');
+}
+function bars(y, asOf, i, label) {
+  const last = +(asOf || '').slice(0, 4) || Math.max(...Object.keys(y)), ks = []; for (let k = Math.max(last - 11, Math.min(...Object.keys(y))); k <= last; k++) ks.push(k);
+  const top = Math.max(...ks.map(k => y[k] || 0), 1);
+  return `<figure class="bars"><figcaption>${label}</figcaption><div class="cols" role="img" aria-label="${esc(ks.map(k => k + ': ' + fmt(y[k] || 0)).join(', '))}">${ks.map(k => { const v = y[k] || 0, m = v === top, part = k === last && !/-12-3/.test(asOf); return `<div class="col" data-tip="${k}${part ? ' so far' : ''}: ${fmt(v)} reports"><span>${m || k === last ? fmt(v) : ''}</span><b class="s${i}${part ? ' part' : ''}" style="height:${Math.max(v ? 1 : 0, 72 * v / top).toFixed(1)}px"></b><small>${"’" + String(k).slice(2)}</small></div>` }).join('')}</div></figure>`;
+}
+const trends = new Map();
+async function fillTrends() {
+  for (const el of document.querySelectorAll('.trend')) {
+    const s = sets[el.dataset.i], t = el.dataset.term, k = s.drug + '|' + t;
+    try {
+      if (s.saved) throw 0;
+      if (!trends.has(k)) trends.set(k, await server('/trend?drug=' + encodeURIComponent(s.drug) + '&term=' + encodeURIComponent(t)) || await trend(s.drug, t, direct));
+      const y = trends.get(k);
+      if (el.isConnected) el.innerHTML = Object.keys(y).length ? bars(y, s.asOf, el.dataset.i, 'Reports of this reaction by year received') : '<p class="quiet">openFDA has no dates for these reports.</p>';
+    } catch { if (el.isConnected) el.innerHTML = `<p class="quiet">${s.saved ? 'Yearly counts for a single reaction need live data. This is the saved example.' : 'Yearly counts could not be loaded. Close and reopen this reaction to try again.'}</p>` }
+  }
+}
+function draw() {
+  $('#signals').hidden = view !== 'signals'; $('#log').hidden = view !== 'log'; $('#method').hidden = view !== 'method';
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
+  const n = Object.keys(log).length; $('#count').textContent = n ? ` (${n})` : '';
+  if (view === 'log') return drawLog();
+  if (view !== 'signals' || !sets.length) return;
+  const all = scored().filter(q => !hideUse || !isUse(q.t));
+  $('#head').innerHTML = sets.map((s, i) => {
+    const sig = all.filter(q => q.x[i]?.signal).length, tot = all.filter(q => q.x[i]).length;
+    return `<article><h2><i class="key s${i}"></i>${esc(cap(s.drug))}</h2><p>${sig ? `<strong>${sig} of ${tot}</strong> reactions ${s.saved ? 'in this example' : 'checked'} cross the signal thresholds.` : `None of the ${tot} reactions ${s.saved ? 'in this example' : 'checked'} cross the signal thresholds.`} ${fmt(s.n)} reports name this drug, and ${Math.round(100 * s.serious / s.n)}% are marked serious.</p>${bars(s.years, s.asOf, i, 'All reports by year received')}</article>`;
+  }).join('');
+  $('#head').className = sets.length > 1 ? 'two' : '';
+  $('#sheet').className = sets.length > 1 ? 'cmp' : '';
+  $('#source').innerHTML = `${sets.some(s => s.saved) ? '<strong>Saved example with a selection of common reactions, not live data.</strong> ' : ''}openFDA data to ${day(sets[0].asOf)}.${sets.map(s => s.skipped ? ` ${s.skipped} less common ${esc(s.drug)} reactions could not be checked.` : '').join('')}`;
+  $('#sort [value=gap]').hidden = sets.length < 2; if (sets.length < 2 && sort === 'gap') sort = 'strength'; $('#sort').value = sort;
+  const r = list(); scale(r);
+  $('#axis').innerHTML = ticks().map(v => `<span style="left:${at(v)}%">${v >= 1000 ? v / 1000 + 'k' : v}</span>`).join('');
+  $('#rows').innerHTML = r.slice(0, shown).map(rowHTML).join('') || `<li class="empty">${find ? 'No reaction matches “' + esc(find) + '”. Clear the filter or show all reactions.' : 'Nothing crosses the thresholds. Turn off “Signals only” to see every reaction checked.'}</li>`;
+  $('#more').hidden = r.length <= shown; $('#more').textContent = `Show ${Math.min(25, r.length - shown)} more of ${r.length}`;
+  $('#axisrow').hidden = !r.length;
+  if (open) fillTrends();
+}
+function drawLog() {
+  const e = Object.entries(log).sort((a, b) => b[1].at.localeCompare(a[1].at));
+  $('#logbody').innerHTML = e.length ? `<div class="wide"><table class="logt"><thead><tr><th>Drug</th><th>Reaction</th><th>Status</th><th>Odds ratio</th><th>Reports</th><th>Note</th><th>Saved</th><th></th></tr></thead><tbody>${e.map(([k, v]) => { const [d, t] = k.split('|'); return `<tr><td>${esc(cap(d))}</td><td>${esc(nice(t))}</td><td>${esc(v.state)}</td><td>${dec(v.ror)}</td><td>${fmt(v.a)}</td><td class="nt">${esc(v.note)}</td><td>${esc(v.at.slice(0, 10))}</td><td><button class="quietb" data-del="${esc(k)}">Remove</button></td></tr>` }).join('')}</tbody></table></div>` : '<p>Nothing saved yet. Open a reaction, choose a status and save it to the log.</p>';
+  $('#csv').hidden = !e.length;
+}
+const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+function save(name, rows) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- actions ---------- */
+const WHY = {
+  short: () => 'Type at least three letters of a drug name.',
+  none: e => `openFDA has no reports for “${esc(e.drug)}”. Check the spelling, or try the generic name.`,
+  limit: () => 'openFDA’s request limit has been reached for this connection. Try again in a minute, or tomorrow if it continues.',
+  offline: () => 'This page could not reach openFDA. If you are viewing a preview, only the saved examples, semaglutide and empagliflozin, will open here.',
+  source: () => 'openFDA did not answer properly. Try again in a minute.'
+};
+let run = 0;
+async function go(a, b, quiet) {
+  const me = ++run; $('#msg').innerHTML = 'Counting reports. A new drug can take several seconds…'; $('#go').disabled = true;
+  try {
+    const names = [a, b].map(cleanDrug).filter((x, i, l) => x && l.indexOf(x) === i);
+    const got = await Promise.all((names.length ? names : ['']).map(load));
+    if (me !== run) return;
+    sets = got; open = ''; shown = 25; find = ''; $('#find').value = ''; view = 'signals'; $('#msg').textContent = '';
+    if (!quiet) try { history.replaceState(null, '', '#' + names.map(encodeURIComponent).join('+')) } catch { }
+    draw();
+  } catch (e) { if (me === run) $('#msg').innerHTML = (WHY[e?.code] || WHY.source)(e) }
+  finally { if (me === run) $('#go').disabled = false }
+}
+$('#search').onsubmit = e => { e.preventDefault(); go($('#a').value, $('#b').value) };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.view) { view = b.dataset.view; draw() }
+  else if (b.dataset.try) { const [x, y] = b.dataset.try.split('|'); $('#a').value = x; $('#b').value = y || ''; go(x, y) }
+  else if (b.dataset.term) { open = open === b.dataset.term ? '' : b.dataset.term; const t = b.dataset.term; draw(); document.querySelector(`.row[data-term="${CSS.escape(t)}"]`)?.focus({ preventScroll: true }) }
+  else if (b.dataset.del) { delete log[b.dataset.del]; store(); draw() }
+  else if (b.id === 'more') { shown += 25; draw() }
+  else if (b.id === 'csv') save('signal-log.csv', [['Drug', 'Reaction', 'Status', 'Reporting odds ratio', 'Reports', 'Note', 'Saved'], ...Object.entries(log).map(([k, v]) => [...k.split('|').map((x, i) => i ? nice(x) : x), v.state, v.ror.toFixed(2), v.a, v.note, v.at])]);
+  else if (b.id === 'dl') save(sets.map(s => s.drug).join('-') + '-signals.csv', [['Drug', 'Reaction', 'Reports', 'ROR', 'ROR low 95%', 'ROR high 95%', 'PRR', 'Chi-squared', 'Signal', 'openFDA data to'], ...list().flatMap(r => r.x.map((x, i) => x && [sets[i].drug, nice(r.t), x.a, x.ror.toFixed(3), x.lo.toFixed(3), x.hi.toFixed(3), x.prr.toFixed(3), x.chi.toFixed(1), x.signal ? 'Yes' : 'No', sets[i].asOf]).filter(Boolean))]);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('.note'); if (!f) return; e.preventDefault();
+  const k = f.dataset.key, [d, t] = k.split('|'), i = sets.findIndex(s => s.drug === d), x = scored().find(r => r.t === t).x[i];
+  if (f.state.value) log[k] = { state: f.state.value, note: f.note.value.trim(), ror: x.ror, a: x.a, at: new Date().toISOString() }; else delete log[k];
+  const ok = store(); f.querySelector('[role=status]').textContent = !ok ? 'Saved for this visit only, because this browser blocks storage.' : f.state.value ? 'Saved to log' : 'Not in log';
+  const n = Object.keys(log).length; $('#count').textContent = n ? ` (${n})` : '';
+});
+$('#only').onchange = e => { only = e.target.checked; shown = 25; draw() };
+$('#use').onchange = e => { hideUse = e.target.checked; shown = 25; draw() };
+$('#sort').onchange = e => { sort = e.target.value; draw() };
+$('#find').oninput = e => { find = e.target.value; shown = 25; draw() };
+const tip = $('#tip');
+document.addEventListener('pointermove', e => {
+  const t = e.pointerType === 'mouse' && e.target.closest?.('[data-tip]'); tip.hidden = !t; if (!t) return;
+  tip.textContent = t.dataset.tip; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px'; tip.style.top = Math.max(4, e.clientY - 40) + 'px';
+});
+(async () => {
+  let h = ''; try { h = location.hash.slice(1) } catch { }
+  const n = h.split('+').map(x => { try { return cleanDrug(decodeURIComponent(x)) } catch { return '' } }).filter(x => x.length > 2);
+  sets = [{ ...SAMPLE.semaglutide, saved: true }]; $('#a').value = 'semaglutide'; draw();
+  if (n.length) { $('#a').value = n[0]; $('#b').value = n[1] || ''; go(n[0], n[1], true) }
+  const p = await server('/popular');
+  if (p?.drugs?.length) $('#popular').innerHTML = 'Often looked up: ' + p.drugs.map(d => `<button data-try="${esc(d)}">${esc(d)}</button>`).join(' ');
+})();
+
+</script></body></html>

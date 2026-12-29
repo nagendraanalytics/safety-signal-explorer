@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety signal explorer</title><meta name="description" content="See which side effects are reported more often with one drug than with others, from public FDA reports.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123b4a'/%3E%3Cpath d='M10 5v22' stroke='%237fb4c2' stroke-width='2'/%3E%3Cpath d='M13 16h14' stroke='white' stroke-width='3'/%3E%3Ccircle cx='20' cy='16' r='5' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--page:#edf3f4;--sheet:#fff;--ink:#132a33;--soft:#526a73;--line:#d5e0e3;--deep:#123b4a;--on:#fff;--wash:#e3edef;--s0:#257de0;--s1:#f47230;--flag:#a12a2b;--flagbg:#fbe9e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0e1a1f;--sheet:#15252b;--ink:#e6eff1;--soft:#9db2b9;--line:#2b4049;--deep:#8cc3d1;--on:#0e1a1f;--wash:#1d3139;--s0:#338ced;--s1:#e76624;--flag:#ffaca6;--flagbg:#47201f}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0e1a1f;--sheet:#15252b;--ink:#e6eff1;--soft:#9db2b9;--line:#2b4049;--deep:#8cc3d1;--on:#0e1a1f;--wash:#1d3139;--s0:#338ced;--s1:#e76624;--flag:#ffaca6;--flagbg:#47201f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+main,header,footer{max-width:1080px;margin:auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;letter-spacing:-.02em;font-weight:650}
+header>p{margin:.4em 0 0;color:var(--soft);max-width:62ch}
+nav{display:flex;gap:22px;margin-top:18px;border-bottom:1px solid var(--line)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+nav button{background:none;border:0;padding:8px 0;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--deep);font-weight:600}
+:focus-visible{outline:3px solid var(--s0);outline-offset:2px}
+#search{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:22px 0 8px}
+label{font-size:.875rem;color:var(--soft)}input[type=text],select,textarea{display:block;width:100%;margin-top:4px;background:var(--sheet);color:var(--ink);border:1px solid #8ba1a8;border-radius:4px;padding:9px 11px;min-height:44px;font-size:1rem}
+#go,.note button{background:var(--deep);color:var(--on);border:0;border-radius:4px;padding:10px 20px;min-height:44px;font-weight:600}#go:disabled{opacity:.55}
+.try{font-size:.9rem;color:var(--soft);margin:0}.try button,.quietb{background:none;border:0;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+#msg{min-height:1.5em;margin:8px 0}
+#head article{display:grid;grid-template-columns:1fr minmax(240px,360px);gap:4px 36px;align-items:end;padding-bottom:20px}
+#head h2{font-size:1.6rem;margin:0;letter-spacing:-.015em;line-height:1.2;grid-column:1}#head p{margin:0;max-width:56ch;align-self:start}#head .bars{grid-column:2;grid-row:1/3}
+#head.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}#head.two article{display:block}#head.two .bars{margin-top:14px}
+.key{display:none;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--s0)}.key.s1{background:var(--s1)}#head.two .key,.cmp .key{display:inline-block}
+.bars{margin:0}.bars figcaption{font-size:.8125rem;color:var(--soft);margin-bottom:4px}.cols{display:flex;gap:2px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:112px}
+.col b{display:block;width:100%;max-width:26px;background:var(--s0);border-radius:3px 3px 0 0;flex:none}.col b.s1{background:var(--s1)}.col b.part{opacity:.5}
+.col span{font-size:.72rem;color:var(--soft);white-space:nowrap}.col small{font-size:.72rem;color:var(--soft);border-top:1px solid var(--soft);width:100%;text-align:center;font-variant-numeric:tabular-nums;flex:none}
+#sheet{background:var(--sheet);border-radius:6px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:16px 20px;border-bottom:1px solid var(--line)}.tools>label.f{flex:1 1 170px}.tools>label.c{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--deep)}
+#axisrow,.row{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(170px,.8fr) 2fr;gap:0 20px;align-items:center;padding:0 20px;width:100%}
+#axisrow{position:sticky;top:0;background:var(--sheet);z-index:3;font-size:.8125rem;color:var(--soft);padding-top:10px;padding-bottom:6px;border-bottom:1px solid var(--line);align-items:end}
+#axis{position:relative;height:1.3em;margin:0 12px;font-variant-numeric:tabular-nums}#axis span{position:absolute;transform:translateX(-50%)}
+ul{list-style:none;margin:0;padding:0}#rows li{border-bottom:1px solid var(--line)}#rows li:last-child{border:0}
+.row{background:none;border:0;text-align:left;min-height:44px}.row:hover{background:var(--wash)}li.on{background:var(--wash)}
+.name{font-weight:550;overflow-wrap:anywhere;padding:6px 0}.mark{font-size:.75rem;font-weight:400;color:var(--soft);margin-left:8px;border:1px solid var(--line);border-radius:3px;padding:1px 5px;white-space:nowrap}
+.num{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.num small{color:var(--soft);font-size:.8125rem;margin-left:4px}
+.plot{position:relative;display:block;height:100%;min-height:44px;margin:0 12px}.cmp .plot{min-height:56px}
+.g{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}.g.one{border-left:2px solid var(--soft)}
+.iv{position:absolute;left:0;right:0;top:50%;height:20px;margin-top:-10px}.iv.two.s0{top:33%}.iv.two.s1{top:67%}
+.iv b{position:absolute;top:9px;height:2px;background:var(--s0);min-width:2px}.iv em{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--s0);border:2px solid var(--s0);box-shadow:0 0 0 2px var(--sheet)}
+.iv.s1 b{background:var(--s1)}.iv.s1 em{background:var(--s1);border-color:var(--s1)}.iv em.off{background:var(--sheet)}
+#more{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px;text-decoration:underline;text-underline-offset:3px}
+.empty{padding:28px 20px}
+.detail{padding:6px 20px 22px;display:grid;gap:26px}.cmp .detail{grid-template-columns:1fr 1fr}.detail h3{margin:8px 0 4px;font-size:1.1rem}.detail p{margin:0 0 12px;max-width:65ch}
+.flag{font-size:.8125rem;font-weight:500;border-radius:3px;padding:2px 7px;margin-left:6px;background:var(--sheet);color:var(--soft)}.flag.yes{background:var(--flagbg);color:var(--flag)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px 32px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}caption{text-align:left;color:var(--soft);font-size:.8125rem;padding-bottom:4px}th{text-align:left;font-weight:500}td,th{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}.pair td,.pair thead th{text-align:right}
+li.on td,li.on th{border-color:#9fb4bb66}
+.trend .bars{max-width:440px}.quiet{color:var(--soft);font-size:.9rem}
+.note{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}.note .grow{flex:1 1 220px}.note select{min-width:140px}.note [role=status]{font-size:.9rem;align-self:center}
+.under{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-size:.875rem;color:var(--soft)}.under p{margin:6px 0;max-width:70ch}
+.wide{overflow-x:auto;background:var(--sheet);border-radius:6px;padding:6px 18px}.logt{min-width:760px}.nt{white-space:pre-wrap;min-width:200px}
+#log h2,#method h2{margin:24px 0 8px;font-size:1.35rem}#method{max-width:none}#method>*{max-width:68ch}#method h3{margin:24px 0 4px;font-size:1.05rem}#method p,#method ul{margin:0 0 10px}#method ul{list-style:disc;padding-left:20px}
+.warn{background:var(--sheet);border-left:4px solid var(--deep);padding:12px 16px;margin:18px 0}
+footer{padding-top:14px;padding-bottom:40px;font-size:.875rem;color:var(--soft)}a{color:inherit}
+#tip{position:fixed;z-index:9;background:var(--ink);color:var(--page);font-size:.8125rem;padding:5px 9px;border-radius:3px;pointer-events:none;max-width:300px}
+@media(max-width:720px){main,header,footer{padding-left:14px;padding-right:14px}#search{grid-template-columns:1fr 1fr}#go{grid-column:1/3}
+#head article,#head.two{display:block}#head .bars,#head.two .bars{margin:12px 0 0}#head.two article+article{margin-top:6px}
+#axisrow{display:block;padding:8px 14px 4px}#axisrow>span:not(.ax){display:none}
+.row{grid-template-columns:1fr auto;padding:8px 14px 0}.plot{grid-column:1/3;min-height:30px;margin:0 12px}.cmp .plot{min-height:46px}.name{padding:0}.nums{text-align:right}.tools,.detail{padding-left:14px;padding-right:14px}.cmp .detail{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
+</style></head><body>
+<header><h1>Safety signal explorer</h1><p>Type a drug to see which side effects are reported more often with it than with other drugs, using public FDA reports.</p>
+<nav aria-label="Pages"><button data-view="signals">Signals</button><button data-view="log">Signal log<span id="count"></span></button><button data-view="method">Method and limits</button></nav></header>
+<main>
+<div id="signals"><form id="search"><label>Drug<input type="text" id="a" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required></label><label>Compare with (optional)<input type="text" id="b" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60"></label><button id="go">Find signals</button></form>
+<p class="try">Try <button data-try="empagliflozin">empagliflozin</button> <button data-try="semaglutide|empagliflozin">semaglutide and empagliflozin</button> <span id="popular"></span></p>
+<p id="msg" role="status"></p><div id="head"></div>
+<div id="sheet"><div class="tools"><label class="f">Find a reaction<input type="text" id="find" autocomplete="off"></label><label class="f">Sort by<select id="sort"><option value="strength">Strongest signal</option><option value="reports">Most reports</option><option value="gap">Biggest difference between drugs</option><option value="name">Name</option></select></label><label class="c"><input type="checkbox" id="only" checked>Signals only</label><label class="c"><input type="checkbox" id="use" checked>Hide product-use terms</label></div>
+<div id="axisrow"><span>Reaction</span><span>Odds ratio and reports</span><span class="ax">Reporting odds ratio with 95% range, log scale. 1 means no difference.<div id="axis" aria-hidden="true"></div></span></div><ul id="rows"></ul><button id="more"></button></div>
+<div class="under"><p id="source"></p><p><button class="quietb" id="dl">Download this list (CSV)</button></p></div></div>
+<div id="log"><h2>Signal log</h2><p>Your statuses and notes stay in this browser. They are not sent anywhere, and clearing browser data removes them. Don’t enter patient details.</p><div id="logbody"></div><p><button class="quietb" id="csv">Download the log (CSV)</button></p></div>
+<div id="method"><h2>Method and limits</h2><p class="warn">A signal means “look closer”. It does not show that a drug caused a reaction, or how often the reaction happens. Don’t stop or change a medicine because of this page. Talk to a doctor or pharmacist.</p>
+<h3>What counts as a signal</h3><p>A reaction is marked as a signal when all four are true:</p><ul><li>at least 3 reports name both the drug and the reaction</li><li>the proportional reporting ratio (PRR) is 2 or more</li><li>chi-squared, with Yates’ correction, is 4 or more</li><li>the low end of the 95% range of the reporting odds ratio (ROR) is above 1</li></ul><p>On the chart, filled dots are signals and hollow dots are below the thresholds.</p>
+<h3>What is counted</h3><p>The app checks each drug’s 300 most reported reactions with at least 3 reports. A report counts if the name appears as a generic name, brand name, active substance or product name, so combination products are included. The comparison group is every other report in openFDA.</p>
+<h3>What can mislead you</h3><ul><li><strong>Any role counts.</strong> The drug may have been taken alongside the one that was suspected.</li><li><strong>The illness can look like a side effect.</strong> Diabetes drugs will show diabetes problems.</li><li><strong>Publicity and lawsuits raise reporting.</strong> Reports can jump after news coverage.</li><li><strong>Reports are unverified.</strong> They can be incomplete or duplicated.</li><li><strong>Many tests are run at once,</strong> so some signals will appear by chance.</li><li><strong>The latest year is incomplete.</strong> It is drawn lighter on the charts.</li></ul>
+<h3>Status of this tool</h3><p>This is a proof of concept. It has not been validated for regulatory or clinical use.</p></div>
+</main>
+<footer>Data: <a href="https://open.fda.gov/data/faers/">openFDA drug adverse event reports</a>. openFDA data is unvalidated. This tool is not made or endorsed by the FDA.</footer>
+<div id="tip" hidden></div>
+<script type="application/json" id="sample">/*SAMPLE*/</script>
+<script>
+/*CORE*/
+/*APP*/
+</script></body></html>

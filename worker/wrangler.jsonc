@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "safety-signal-explorer",
+  "keep_vars": true, // updates leave variables added in the dashboard alone
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  // No database_id on purpose: Cloudflare creates the database on the first deploy.
+  "d1_databases": [{ "binding": "DB" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 40, "period": 60 } }],
+  "vars": { "ORIGIN": "https://nagendraanalytics.github.io" },
+  // Optional secret: OPENFDA_KEY. Add it in the Cloudflare dashboard, never here.
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
