@@ -91,7 +91,7 @@ const EXACT = 'patient.reaction.reactionmeddrapt.exact', TEXT = 'patient.reactio
 // openFDA leaves its standard name fields empty for some drugs (semaglutide is one), so search all four.
 const NAMES = ['patient.drug.openfda.generic_name', 'patient.drug.openfda.brand_name', 'patient.drug.activesubstance.activesubstancename', 'patient.drug.medicinalproduct'];
 const TOP = 300, BATCH = 25, MAX = 999; // openFDA refuses 1,000 rows or more without a key.
-// // The caps below keep one analysis under Cloudflare's 50 outside requests.
+// The caps below keep one analysis under Cloudflare's 50 outside requests.
 const quote = s => encodeURIComponent('"' + s + '"');
 
 const cleanDrug = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9 \-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);

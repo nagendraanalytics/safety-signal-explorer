@@ -1,7 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>check</title><pre id="o">running</pre><script type="module">
-import {analyse} from './src/core.js?v=3';
-const out=[];const q=new URLSearchParams(location.search).get('d')||'atorvastatin';
-const get=async u=>{const t=Date.now();try{const r=await fetch(u);const x=await r.text();out.push(r.status+' '+(Date.now()-t)+'ms url='+u.length+' body='+x.length+(r.ok?'':' '+x.slice(0,300)+' >> '+decodeURIComponent(u).slice(40,700)));if(r.status===404)return null;if(!r.ok)return {results:[]};return JSON.parse(x)}catch(e){out.push('ERR '+e+' '+decodeURIComponent(u).slice(40,500));return {results:[]}}};
-try{const v=await analyse(q,get);out.push('n='+v.n+' N='+v.N+' rows='+v.rows.length+' skipped='+v.skipped+' first='+JSON.stringify(v.rows.slice(0,3)))}catch(e){out.push('THROW '+e.stack)}
-document.getElementById('o').textContent='DONE\n'+out.join('\n');
-</script>
