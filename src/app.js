@@ -1,4 +1,4 @@
-const SERVER = ''; // The Worker's address, such as https://safety-signal-explorer.NAME.workers.dev. Empty: the page asks openFDA itself.
+const SERVER = 'https://safety-signal-explorer.nagendra-analytics.workers.dev'; // The Cloudflare Worker's address. Set to '' and the page asks openFDA itself.
 const SAMPLE = JSON.parse(document.getElementById('sample').textContent);
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fmt = n => n.toLocaleString('en-US'), dec = x => x >= 1000 ? fmt(Math.round(x)) : x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
