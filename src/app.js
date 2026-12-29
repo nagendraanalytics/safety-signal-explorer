@@ -154,7 +154,7 @@ async function go(a, b, quiet) {
     sets = got; open = ''; shown = 25; find = ''; $('#find').value = ''; view = 'signals'; $('#msg').textContent = '';
     if (!quiet) try { history.replaceState(null, '', '#' + names.map(encodeURIComponent).join('+')) } catch { }
     draw();
-  } catch (e) { if (me === run) $('#msg').innerHTML = (WHY[e?.code] || WHY.source)(e) }
+  } catch (e) { if (me === run) $('#msg').innerHTML = (WHY[e?.code] || WHY.source)(e) + (sets.length ? ` Still showing ${esc(sets.map(s => s.drug).join(' and '))}.` : '') }
   finally { if (me === run) $('#go').disabled = false }
 }
 $('#search').onsubmit = e => { e.preventDefault(); go($('#a').value, $('#b').value) };

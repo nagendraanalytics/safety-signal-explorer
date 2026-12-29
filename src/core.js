@@ -3,7 +3,8 @@ export const API = 'https://api.fda.gov/drug/event.json';
 const EXACT = 'patient.reaction.reactionmeddrapt.exact', TEXT = 'patient.reaction.reactionmeddrapt';
 // openFDA leaves its standard name fields empty for some drugs (semaglutide is one), so search all four.
 const NAMES = ['patient.drug.openfda.generic_name', 'patient.drug.openfda.brand_name', 'patient.drug.activesubstance.activesubstancename', 'patient.drug.medicinalproduct'];
-const TOP = 300, BATCH = 25; // The caps below keep one analysis under Cloudflare's 50 outside requests.
+const TOP = 300, BATCH = 25, MAX = 999; // openFDA refuses 1,000 rows or more without a key.
+// // The caps below keep one analysis under Cloudflare's 50 outside requests.
 const quote = s => encodeURIComponent('"' + s + '"');
 
 export const cleanDrug = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9 \-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -24,21 +25,21 @@ export async function analyse(raw, get) {
   const mine = await get(url(q, 'serious'));
   if (!mine) return { drug, n: 0, rows: [] };
   const [all, reactions, background, days] = await Promise.all([
-    get(url('', 'serious')), get(url(q, EXACT, 1000)), get(url('', EXACT, 1000)), get(url(q, 'receivedate'))]);
+    get(url('', 'serious')), get(url(q, EXACT, TOP)), get(url('', EXACT, MAX)), get(url(q, 'receivedate'))]);
   const known = new Map((background?.results || []).map(r => [r.term, r.count]));
   const rows = (reactions?.results || []).filter(r => r.count >= 3).slice(0, TOP);
   const missing = rows.map(r => r.term).filter(t => !known.has(t));
   const plain = missing.filter(t => !special(t)), odd = missing.filter(special), jobs = [];
   for (let i = 0; i < plain.length; i += BATCH) {
     const part = plain.slice(i, i + BATCH);
-    jobs.push(['(' + part.map(termQuery).join('+') + ')', part, 1000]);
+    jobs.push(['(' + part.map(termQuery).join('+') + ')', part, MAX]);
   }
   for (const t of odd.slice(0, 12)) jobs.push([termQuery(t), [t], 100]);
   for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(async ([s, part, lim]) => {
     const j = await get(url(s, EXACT, lim));
     for (const r of j?.results || []) if (part.includes(r.term)) known.set(r.term, r.count);
   }));
-  // A rare reaction can fall outside a batch's 1,000 rows. Ask for those one at a time.
+  // A rare reaction can fall outside a batch's rows. Ask for those one at a time.
   const left = plain.filter(t => !known.has(t));
   for (let i = 0; i < Math.min(left.length, 18); i += 6) await Promise.all(left.slice(i, i + 6).map(async t => {
     const n = sum(await get(url(termQuery(t), 'serious'))); if (n) known.set(t, n);

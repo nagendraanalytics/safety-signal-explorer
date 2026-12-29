@@ -38,6 +38,7 @@ test('analyse finds common, rare and apostrophe terms', async () => {
   const v = await analyse('Testdrug', get);
   assert.deepEqual(v.rows, [['NAUSEA', 20, 120], ['FOURNIER^S GANGRENE', 5, 8], ['ODD', 4, 7], ['VERY RARE', 3, 9]]);
   assert.deepEqual([v.n, v.serious, v.N, v.skipped], [100, 60, 10000, 0]); assert.deepEqual(v.years, { 2024: 7, 2025: 1 });
+  for (const u of calls) assert.ok(!(+(u.match(/limit=(\d+)/)?.[1] || 0) > 999), 'needs a key: ' + u);
   assert.deepEqual(await trend('testdrug', 'NAUSEA', get), { 2024: 7, 2025: 1 });
   assert.equal((await analyse('nothing', async () => null)).n, 0);
 });
